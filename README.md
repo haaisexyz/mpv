@@ -2,6 +2,16 @@
 
 # mpv
 
+## Edição portátil para Windows · alpha 0.0.1
+
+Este fork inclui uma HUD minimalista, ajustes de imagem e um editor de GIF em português. A configuração foi testada com o mpv 0.42.0.
+
+[Baixar a configuração](https://github.com/haaisexyz/mpv/releases/download/v0.0.1-alpha/mpv-portable-config-0.0.1-alpha.zip) · [Instalação e atalhos](PORTABLE.md) · [Notas da versão](https://github.com/haaisexyz/mpv/releases/tag/v0.0.1-alpha)
+
+---
+
+## Documentação original do mpv
+
 
 * [External links](#external-links)
 * [Overview](#overview)

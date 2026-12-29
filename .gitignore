@@ -1,3 +1,11 @@
 /subprojects/*
 !/subprojects/packagefiles
 !/subprojects/*.wrap
+
+# Local playback state and generated files
+/portable_config/cache/
+/portable_config/watch_later/
+/portable_config/script-opts/imagem.json
+/portable_config/history.log
+/GIF_*.gif
+/.mpv-*
