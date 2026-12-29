@@ -2,16 +2,15 @@
 
 # mpv
 
-## Edição portátil para Windows · alpha 0.0.1
+## Windows portable edition · Alpha 0.0.1
 
-Este fork inclui uma HUD minimalista, ajustes de imagem e um editor de GIF em português. A configuração foi testada com o mpv 0.42.0.
+[Download the Windows x64 ZIP](https://github.com/haaisexyz/mpv/releases/download/v0.0.1-alpha-win64/mpv-0.0.1-alpha-windows-x64.zip) · [Quick start](PORTABLE.md) · [Release notes](https://github.com/haaisexyz/mpv/releases/tag/v0.0.1-alpha-win64)
 
-[Baixar a configuração](https://github.com/haaisexyz/mpv/releases/download/v0.0.1-alpha/mpv-portable-config-0.0.1-alpha.zip) · [Instalação e atalhos](PORTABLE.md) · [Notas da versão](https://github.com/haaisexyz/mpv/releases/tag/v0.0.1-alpha)
+Extract the ZIP and open **mpv.exe**. The player, FFmpeg, English menus and GIF editor are included. This fork packages mpv 0.42.0 with a custom portable configuration.
 
 ---
 
-## Documentação original do mpv
-
+## Upstream documentation
 
 * [External links](#external-links)
 * [Overview](#overview)

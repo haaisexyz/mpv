@@ -11,12 +11,12 @@ mp.register_script_message("preciso", function(step)
     v = math.max(0, math.min(mp.get_property_number("volume-max", 130), v))
     mp.commandv("osd-bar", "set", "volume", ("%.1f"):format(v))
 
-    mp.osd_message(("Volume %.1f%%"):format(mp.get_property_number("volume")):gsub("%.", ","), 1)
+    mp.osd_message(("Volume %.1f%%"):format(mp.get_property_number("volume")), 1)
 end)
 
 local assdraw = require "mp.assdraw"
 local overlay = mp.create_osd_overlay("ass-events")
-local presets = {"Livre","16:9","9:16","1:1","4:5","Inteira"}
+local presets = {"Free","16:9","9:16","1:1","4:5","Full"}
 local ratios = {0,16/9,9/16,1,4/5,0}
 local rates={5,8,10,12,15,20,24,25,30,50}
 local widths={160,240,320,480,640,800,960,1280,1600,1920,2560,3840}
@@ -29,7 +29,7 @@ local function dimensions(e)
 end
 local function size_label(bytes)
     local value=bytes>=1000000 and ("%.2f MB"):format(bytes/1000000) or ("%.1f kB"):format(bytes/1000)
-    return (value:gsub("%.",","))
+    return (value)
 end
 local function clamp(v,a,b) return math.max(a,math.min(b,v)) end
 
@@ -171,11 +171,11 @@ draw=function()
     end
     stepper(13,right-229*s,170,e.actual or ("%d × %d"):format(ow,oh))
     stepper(15,right-65*s,130,e.fps.." fps")
-    label(left,Y(131),"Início",14,sub,4)
+    label(left,Y(131),"Start",14,sub,4)
     label(left+45*s,Y(131),stamp(e.first),15,fg,4,true)
-    label(right-98*s,Y(131),"Fim",14,sub,6)
+    label(right-98*s,Y(131),"End",14,sub,6)
     label(right,Y(131),stamp(e.last),15,fg,6,true)
-    label(cx,Y(131),("Duração   %.2f s"):format(e.last-e.first):gsub("%.",","),15,fg,5,true)
+    label(cx,Y(131),("Duration   %.2f s"):format(e.last-e.first),15,fg,5,true)
     rect(left,Y(115),right,Y(67),bar)
     if e.sheet then
         bitmap(41,e.sheet,left,Y(112),1152,54,right-left,42*s)
@@ -216,16 +216,16 @@ draw=function()
     local dot=left+(right-left)*pos/e.duration
     rect(dot-3*s,nav-3*s,dot+3*s,nav+3*s,fg,nil,3)
     local bottom=Y(24)
-    button(7,"Cancelar",left+32*s,bottom,80)
-    button(8,"Só recorte",left+126*s,bottom,95,"solid")
+    button(7,"Cancel",left+32*s,bottom,80)
+    button(8,"Crop only",left+126*s,bottom,95,"solid")
     local mid=left+305*s
     button(11,"−",mid-108*s,bottom,28,"step")
     button(12,"+",mid+108*s,bottom,28,"step")
     label(mid,bottom,stamp(e.from).."  –  "..stamp(e.from+e.span),13,sub)
-    local size=e.bytes and size_label(e.bytes) or e.working and "Gerando…" or "Tamanho  —"
+    local size=e.bytes and size_label(e.bytes) or e.working and "Rendering…" or "Size  —"
     label(right-237*s,bottom,size,15,e.bytes and fg or sub,6,true)
-    button(9,e.preview and "Voltar" or "▷  Prévia",right-163*s,bottom,94,"solid")
-    button(10,e.ready and "Salvar GIF" or "Calcular",right-53*s,bottom,106,not e.working and "main" or "solid")
+    button(9,e.preview and "Back" or "▷  Preview",right-163*s,bottom,94,"solid")
+    button(10,e.ready and "Save GIF" or "Calculate",right-53*s,bottom,106,not e.working and "main" or "solid")
     if e.preview then
         rect(0,0,d.w,Y(193),dark)
         local factor=math.min(d.w/e.pw,Y(195)/e.ph)
@@ -255,7 +255,7 @@ local function close_editor(apply)
     for k,v in pairs(e.old) do mp.set_property_native(k,v) end
     if apply then
         crop=e.mode~=6 and {box=e.box,mode=e.mode,id=e.id} or nil
-        say((crop and "Recorte aplicado" or "Imagem inteira") .. (start and "  •  F6 salvar GIF" or "  •  F5 marcar início"))
+        say((crop and "Crop applied" or "Full frame") .. (start and "  •  F6 save GIF" or "  •  F5 mark start"))
     end
 end
 
@@ -283,7 +283,7 @@ local function encode(source,box,finish,output,callback)
         function(ok,r,err)
             local info=utils.file_info(output)
             if ok and r.status==0 and info and info.size>0 then return callback(true) end
-            mp.msg.error(err or (r and r.stderr) or "FFmpeg indisponível")
+            mp.msg.error(err or (r and r.stderr) or "FFmpeg unavailable")
             callback(false)
         end)
 end
@@ -302,11 +302,11 @@ render=function(e,save)
             hide_preview(e)
             local name,path=save_name()
             local ok,err=os.rename(e.gif,path)
-            if not ok then return fail("Erro ao salvar GIF  •  "..tostring(err)) end
+            if not ok then return fail("Could not save GIF  •  "..tostring(err)) end
             e.working=nil
             close_editor(false)
             start,crop=nil,nil
-            return say("GIF salvo na pasta do mpv\n"..name)
+            return say("GIF saved in the mpv folder\n"..name)
         end
         local function play()
             e.working=nil
@@ -335,7 +335,7 @@ render=function(e,save)
                 local info=utils.file_info(e.raw)
                 if not ok or r.status~=0 or not info or info.size==0 then
                     os.remove(e.raw)
-                    return fail("Não foi possível exibir a prévia")
+                    return fail("Could not display preview")
                 end
                 e.frames=math.floor(info.size/(4*e.pw*e.ph))
                 play()
@@ -347,14 +347,14 @@ render=function(e,save)
     e.job=encode({time=e.first,path=e.path,map=e.map,width=e.width,fps=e.fps},e.box,e.last,e.gif,function(ok)
         e.job=nil
         if editor~=e then os.remove(e.gif); return end
-        if not ok then os.remove(e.gif); return fail("Não foi possível gerar o GIF") end
+        if not ok then os.remove(e.gif); return fail("Could not render GIF") end
         local file=io.open(e.gif,"rb")
         local header=file and file:read(10)
         if file then file:close() end
         local info=utils.file_info(e.gif)
         if not header or #header<10 or header:sub(1,3)~="GIF" or not info then
             reset_preview(e)
-            return fail("Arquivo GIF inválido")
+            return fail("Invalid GIF file")
         end
         local a,b,c,d=header:byte(7,10)
         e.gifw,e.gifh=a+256*b,c+256*d
@@ -505,13 +505,13 @@ local function pointer(event)
 end
 
 mp.register_script_message("gif-area",function()
-    if mp.get_property_native("user-data/menu-imagem") then return say("Feche o menu de imagem com Enter ou Esc") end
+    if mp.get_property_native("user-data/menu-imagem") then return say("Press Enter or Esc to close video settings") end
     if editor then return close_editor(false) end
-    if busy then return say("Aguarde o GIF atual") end
+    if busy then return say("Wait for the current GIF to finish") end
     local track=mp.get_property_native("current-tracks/video")
     local w,h=mp.get_property_number("dwidth"),mp.get_property_number("dheight")
     if not track or track.image or track.external or not w or not h or not utils.file_info(mp.get_property("path","")) then
-        return say("Abra um vídeo local para recortar")
+        return say("Open a local video to crop")
     end
     if crop and crop.id~=track.id then crop=nil end
     local e={box=crop and crop.box or {0,0,1,1},mode=crop and crop.mode or 6,
@@ -520,7 +520,7 @@ mp.register_script_message("gif-area",function()
     e.iw,e.ih=mp.get_property_number("width",w),mp.get_property_number("height",h)
     if mp.get_property_number("video-params/rotate",0)%180==90 then e.iw,e.ih=e.ih,e.iw end
     e.duration=mp.get_property_number("duration",0)
-    if e.duration<=0 then return say("Duração do vídeo indisponível") end
+    if e.duration<=0 then return say("Video duration unavailable") end
     e.original=mp.get_property("path")
     e.path=mp.command_native({"normalize-path",e.original})
     e.map=track["ff-index"] and "0:"..track["ff-index"] or "0:v:0"
@@ -568,40 +568,40 @@ mp.register_event("start-file", function() start,crop = nil,nil end)
 mp.register_script_message("gif-cancelar", function()
     close_editor(false)
     start,crop = nil,nil
-    say(busy and "GIF em processamento" or "Seleção de GIF cancelada")
+    say(busy and "Rendering GIF" or "GIF selection canceled")
 end)
 
 mp.register_script_message("gif-inicio", function()
     if editor then close_editor(true) end
-    if busy then return say("Aguarde o GIF atual") end
+    if busy then return say("Wait for the current GIF to finish") end
     local t = mp.get_property_number("time-pos")
     local track = mp.get_property_native("current-tracks/video")
     local path = mp.get_property("path")
     if not t or not track or track.image or track.external or not path or not utils.file_info(path) then
-        return say("Abra um vídeo local para criar um GIF")
+        return say("Open a local video to create a GIF")
     end
     start = {time=t, path=mp.command_native({"normalize-path",path}), id=track.id, map=track["ff-index"] and "0:"..track["ff-index"]}
-    say(("GIF iniciado em %s   •   F6 salvar   •   F7 cancelar"):format(mp.get_property_osd("time-pos/full")))
+    say(("GIF starts at %s   •   F6 save   •   F7 cancel"):format(mp.get_property_osd("time-pos/full")))
 end)
 
 mp.register_script_message("gif-fim", function()
     if editor then close_editor(true) end
-    if busy then return say("Aguarde o GIF atual") end
-    if not start then return say("GIF  •  Marque o início com F5") end
+    if busy then return say("Wait for the current GIF to finish") end
+    if not start then return say("GIF  •  Press F5 to mark the start") end
     local t = mp.get_property_number("time-pos")
-    if not t or t <= start.time then return say("Avance além do início e pressione F6") end
+    if not t or t <= start.time then return say("Move past the start and press F6") end
     if mp.get_property_native("current-tracks/video/id") ~= start.id then
-        return say("Faixa de vídeo alterada. Marque o início com F5")
+        return say("Video track changed. Press F5 to mark the start")
     end
-    if crop and crop.id~=start.id then return say("Faixa alterada. Refaça o recorte com F4") end
+    if crop and crop.id~=start.id then return say("Track changed. Press F4 to crop again") end
     local name,output=save_name()
     busy=true
-    say("Criando GIF…")
+    say("Creating GIF…")
     encode(start,crop and crop.box,t,output,function(ok)
         busy=false
         if ok then
             start,crop=nil,nil
-            say("GIF salvo na pasta do mpv\n"..name)
-        else say("Falha ao criar GIF. Confira o FFmpeg e o trecho.") end
+            say("GIF saved in the mpv folder\n"..name)
+        else say("Could not create GIF. Check FFmpeg and the selected range.") end
     end)
 end)

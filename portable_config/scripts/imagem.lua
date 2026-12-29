@@ -2,7 +2,7 @@ local assdraw=require "mp.assdraw"
 local utils=require "mp.utils"
 local file=mp.command_native({"expand-path","~~/script-opts/imagem.json"})
 local panel=mp.create_osd_overlay("ass-events")
-local names={"Leve","Padrão","Alta"}
+local names={"Fast","Default","High"}
 local profiles={
     {"bilinear","bilinear",0,false},
     {"lanczos","hermite",0,true},
@@ -10,7 +10,7 @@ local profiles={
 }
 local filters={"scale","dscale","scale-antiring","correct-downscaling"}
 local controls={"brightness","contrast","saturation","gamma","deband"}
-local labels={"Brilho","Contraste","Saturação","Gama","Suavizar faixas de cor"}
+local labels={"Brightness","Contrast","Saturation","Gamma","Reduce color banding"}
 local function defaults() return {2,0,0,0,0,false} end
 local menu
 local function apply(v)
@@ -56,7 +56,7 @@ local function draw()
     box(-3,2,339,446,"000000",17,"AD")
     box(-1,-1,337,441,"474543",15)
     box(0,0,336,440,bg,14)
-    label(22,31,"Imagem",24,fg,4,true)
+    label(22,31,"Picture",24,fg,4,true)
     if over(288,14,321,47) then box(288,14,321,47,"373534",16) end
     label(305,29,"×",23,sub)
     box(20,60,316,98,"121211",8)
@@ -91,9 +91,9 @@ local function draw()
     local knob=v[6] and 303.5 or 285.5
     box(knob-7.5,342,knob+7.5,357,v[6] and bg or fg,8)
     box(22,374,314,375,"383635")
-    label(23,407,"Restaurar padrão",16,over(16,388,170,426) and fg or sub,4)
+    label(23,407,"Reset to defaults",16,over(16,388,170,426) and fg or sub,4)
     box(204,389,315,425,over(204,389,315,425) and "90D8FF" or gold,7)
-    label(259,407,"Salvar",17,bg,5,true)
+    label(259,407,"Save",17,bg,5,true)
     panel.res_x,panel.res_y,panel.data=w,h,a.text
     panel:update()
 end
@@ -104,8 +104,8 @@ local function close(save)
         local f=io.open(file,"wb")
         local ok=f and f:write(utils.format_json(menu.v))
         if f then ok=f:close() and ok end
-        if not ok then return mp.osd_message("Não foi possível salvar a configuração") end
-        mp.osd_message("Configuração de vídeo salva",2)
+        if not ok then return mp.osd_message("Could not save settings") end
+        mp.osd_message("Video settings saved",2)
     else
         for k,v in pairs(menu.old) do mp.set_property_native(k,v) end
     end
@@ -161,7 +161,7 @@ local function click(event)
 end
 mp.register_script_message("menu-imagem",function()
     if menu then return close(false) end
-    if mp.get_property_native("user-data/gif-editor") then return mp.osd_message("Feche o editor de GIF com Esc") end
+    if mp.get_property_native("user-data/gif-editor") then return mp.osd_message("Press Esc to close the GIF editor") end
     menu={keys={},old={},v=defaults(),sel=1,osc=mp.get_property_native("osc"),drag=mp.get_property_native("window-dragging")}
     mp.set_property_native("user-data/menu-imagem",true)
     mp.set_property_native("osc",false)
